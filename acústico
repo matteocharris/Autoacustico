@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sistema Automatizado Acústico - Royal Center</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#0f172a;
+    color:white;
+}
+
+header{
+    text-align:center;
+    padding:30px;
+    background:linear-gradient(90deg,#2563eb,#7c3aed);
+}
+
+header h1{
+    margin:0;
+    font-size:40px;
+}
+
+header p{
+    opacity:0.9;
+    font-size:18px;
+}
+
+.container{
+    width:92%;
+    margin:auto;
+    padding:30px 0;
+}
+
+.boton-container{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+button{
+    background:linear-gradient(90deg,#22c55e,#16a34a);
+    border:none;
+    color:white;
+    padding:15px 30px;
+    border-radius:15px;
+    font-size:17px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.info-general{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:35px;
+}
+
+.card{
+    background:#1e293b;
+    border-radius:20px;
+    padding:25px;
+}
+
+.card h2{
+    color:#60a5fa;
+    margin-top:0;
+}
+
+.zonas{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(360px,1fr));
+    gap:25px;
+}
+
+.zona{
+    background:#1e293b;
+    border-radius:25px;
+    padding:25px;
+}
+
+.zona h2{
+    text-align:center;
+    color:#93c5fd;
+}
+
+.canvas-container{
+    margin-top:20px;
+    background:#0b1120;
+    border-radius:20px;
+    padding:10px;
+}
+
+canvas{
+    width:100%;
+    height:300px;
+    background:#020617;
+    border-radius:15px;
+}
+
+.recomendaciones{
+    margin-top:20px;
+    background:#0f172a;
+    padding:18px;
+    border-radius:15px;
+    border-left:5px solid #22c55e;
+}
+
+.recomendaciones h3{
+    color:#4ade80;
+}
+
+.recomendaciones li{
+    margin-bottom:12px;
+    line-height:1.6;
+}
+
+.conclusion{
+    margin-top:40px;
+    background:#111827;
+    border-radius:25px;
+    padding:30px;
+}
+
+.conclusion h2{
+    color:#fbbf24;
+}
+
+.leyenda{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-top:15px;
+    font-size:14px;
+}
+
+.item{
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+
+.color{
+    width:15px;
+    height:15px;
+    border-radius:50%;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Sistema Automatizado Acústico</h1>
+    <p>Simulación Inteligente de Sonido - Royal Center</p>
+</header>
+
+<div class="container">
+
+    <div class="boton-container">
+        <button onclick="ejecutarSimulacion()">
+            Ejecutar Nueva Simulación
+        </button>
+    </div>
+
+    <div class="info-general">
+
+        <div class="card">
+            <h2>Personas Detectadas</h2>
+            <p id="personas"></p>
+        </div>
+
+        <div class="card">
+            <h2>Temperatura</h2>
+            <p id="temperatura"></p>
+        </div>
+
+        <div class="card">
+            <h2>Humedad</h2>
+            <p id="humedad"></p>
+        </div>
+
+        <div class="card">
+            <h2>Nivel Inicial</h2>
+            <p id="nivelInicial"></p>
+        </div>
+
+    </div>
+
+    <div class="zonas" id="zonasContainer"></div>
+
+    <div class="conclusion">
+        <h2>Conclusión Automática del Sistema</h2>
+        <p id="conclusionTexto"></p>
+    </div>
+
+</div>
+
+<script>
+
+function calcularNivel(distancia,personas,temperatura,humedad,nivelInicial){
+
+    let perdidaDistancia = 20 * Math.log10(distancia);
+
+    let perdidaPublico = personas * 0.0015;
+
+    let efectoTemp = temperatura < 20 ? 2 : 0;
+
+    let efectoHum = humedad < 40 ? 3 : 0;
+
+    return (
+        nivelInicial
+        - perdidaDistancia
+        - perdidaPublico
+        - efectoTemp
+        - efectoHum
+    ).toFixed(1);
+}
+
+function generarRecomendaciones(zona,nivel){
+
+    let texto = "";
+
+    if(nivel < 85){
+
+        let subir = (90 - nivel).toFixed(1);
+
+        texto += `
+        <li>
+        Subir volumen general exactamente
+        <b>+${subir} dB</b>.
+        </li>
+
+        <li>
+        Incrementar frecuencias medias entre
+        <b>2 kHz y 4 kHz en +1.5 dB</b>.
+        </li>
+
+        <li>
+        Reforzar frecuencias altas en
+        <b>+1 dB</b>.
+        </li>
+        `;
+    }
+
+    else{
+
+        texto += `
+        <li>
+        El sistema detecta niveles estables.
+        Mantener configuración actual.
+        </li>
+
+        <li>
+        Supervisar constantemente frecuencias vocales.
+        </li>
+        `;
+    }
+
+    if(zona === "Zona Trasera"){
+
+        texto += `
+        <li>
+        Aplicar delay digital de <b>40 ms</b>.
+        </li>
+
+        <li>
+        Reforzar voces en <b>+1.2 dB</b>.
+        </li>
+        `;
+    }
+
+    return texto;
+}
+
+function dibujarConcentracion(canvasId,zona){
+
+    const canvas = document.getElementById(canvasId);
+
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = 500;
+    canvas.height = 300;
+
+    ctx.clearRect(0,0,500,300);
+
+    // ESCENARIO
+    ctx.fillStyle = "#22c55e";
+    ctx.fillRect(150,10,200,35);
+
+    ctx.fillStyle = "white";
+    ctx.font = "bold 16px Arial";
+    ctx.fillText("ESCENARIO",190,33);
+
+    for(let i=0;i<700;i++){
+
+        let x;
+        let y;
+
+        // DISTRIBUCIÓN MÁS REALISTA
+
+        if(zona === "Zona Frontal"){
+
+            x = 250 + (Math.random()-0.5) * 250;
+
+            y = 50 + Math.pow(Math.random(),2) * 220;
+        }
+
+        else if(zona === "Zona Media"){
+
+            x = 250 + (Math.random()-0.5) * 320;
+
+            y = 90 + Math.pow(Math.random(),1.8) * 190;
+        }
+
+        else{
+
+            x = 250 + (Math.random()-0.5) * 380;
+
+            y = 140 + Math.pow(Math.random(),1.5) * 130;
+        }
+
+        let intensidad = 1 - (y / 300);
+
+        if(intensidad > 0.7){
+            ctx.fillStyle = "#ef4444";
+        }
+
+        else if(intensidad > 0.5){
+            ctx.fillStyle = "#f97316";
+        }
+
+        else if(intensidad > 0.3){
+            ctx.fillStyle = "#facc15";
+        }
+
+        else{
+            ctx.fillStyle = "#3b82f6";
+        }
+
+        ctx.beginPath();
+        ctx.arc(x,y,3,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+
+function ejecutarSimulacion(){
+
+    const personas =
+        Math.floor(Math.random() * 2000) + 2500;
+
+    const temperatura =
+        Math.floor(Math.random() * 15) + 18;
+
+    const humedad =
+        Math.floor(Math.random() * 60) + 30;
+
+    const nivelInicial =
+        Math.floor(Math.random() * 8) + 112;
+
+    document.getElementById("personas").innerHTML =
+        personas + " asistentes";
+
+    document.getElementById("temperatura").innerHTML =
+        temperatura + " °C";
+
+    document.getElementById("humedad").innerHTML =
+        humedad + " %";
+
+    document.getElementById("nivelInicial").innerHTML =
+        nivelInicial + " dB";
+
+    const zonas = [
+        {
+            nombre:"Zona Frontal",
+            distancia:5
+        },
+        {
+            nombre:"Zona Media",
+            distancia:15
+        },
+        {
+            nombre:"Zona Trasera",
+            distancia:28
+        }
+    ];
+
+    let html = "";
+
+    zonas.forEach((zona,index) => {
+
+        const nivel =
+            calcularNivel(
+                zona.distancia,
+                personas,
+                temperatura,
+                humedad,
+                nivelInicial
+            );
+
+        html += `
+        <div class="zona">
+
+            <h2>${zona.nombre}</h2>
+
+            <div class="canvas-container">
+
+                <canvas id="canvas${index}"></canvas>
+
+            </div>
+
+            <div class="leyenda">
+
+                <div class="item">
+                    <div class="color" style="background:#ef4444"></div>
+                    Máxima concentración
+                </div>
+
+                <div class="item">
+                    <div class="color" style="background:#f97316"></div>
+                    Alta concentración
+                </div>
+
+                <div class="item">
+                    <div class="color" style="background:#facc15"></div>
+                    Concentración media
+                </div>
+
+                <div class="item">
+                    <div class="color" style="background:#3b82f6"></div>
+                    Baja concentración
+                </div>
+
+            </div>
+
+            <p><b>Distancia:</b> ${zona.distancia} m</p>
+
+            <p><b>Nivel final:</b> ${nivel} dB</p>
+
+            <p>
+            <b>Absorción acústica:</b>
+            ${(personas * 0.45).toFixed(1)} sabines
+            </p>
+
+            <div class="recomendaciones">
+
+                <h3>
+                Indicaciones Exactas para el Ingeniero
+                </h3>
+
+                <ul>
+                    ${generarRecomendaciones(
+                        zona.nombre,
+                        nivel
+                    )}
+                </ul>
+
+            </div>
+
+        </div>
+        `;
+    });
+
+    document.getElementById("zonasContainer").innerHTML =
+        html;
+
+    dibujarConcentracion("canvas0","Zona Frontal");
+    dibujarConcentracion("canvas1","Zona Media");
+    dibujarConcentracion("canvas2","Zona Trasera");
+
+    document.getElementById("conclusionTexto").innerHTML = `
+    La simulación muestra que la mayor concentración
+    de personas ocurre cerca del escenario, especialmente
+    en la zona frontal y media, donde el público busca
+    estar lo más cerca posible del artista.
+
+    Esto genera mayor absorción acústica y cambios
+    en la distribución del sonido, por lo que el sistema
+    recomienda ajustes específicos de volumen,
+    ecualización y delay digital para mantener
+    una experiencia sonora uniforme en todo el recinto.
+    `;
+}
+
+ejecutarSimulacion();
+
+</script>
+
+</body>
+</html>
